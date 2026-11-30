@@ -1,0 +1,36 @@
+#!/system/bin/sh
+# LuciferVeil CLI 入口
+VEIL_MODDIR="${0%/*}"
+[ "$VEIL_MODDIR" = "$0" ] && VEIL_MODDIR="."
+VEIL_MODDIR="$(cd "$VEIL_MODDIR/.." 2>/dev/null && pwd)"
+[ -f "$VEIL_MODDIR/veil.sh" ] || VEIL_MODDIR="/data/adb/modules/LuciferVeil"
+. "$VEIL_MODDIR/veil.sh"
+load_config
+
+_cmd="${1:-}"
+case "$_cmd" in
+    status)  [ "${2:-}" = --json ] && json_status || human_status ;;
+    apply)   apply_all ;;
+    doctor)  doctor ;;
+    set-digest)
+        _h="${2:-}"
+        if ! echo "$_h" | grep -Eq '^[0-9a-fA-F]{64}$'; then
+            echo "用法: luciferveil set-digest <64位十六进制 Attested verifiedBootHash>"; exit 1
+        fi
+        mkdir -p "$VEIL_DATA"
+        echo "$_h" > "$VEIL_DATA/vbmeta_digest"
+        config_set VEIL_VBMETA_DIGEST auto
+        apply_digest
+        echo "已写入 $VEIL_DATA/vbmeta_digest 并应用。"
+        ;;
+    config)
+        case "${2:-}" in
+            get) config_get "$3" ;;
+            set) config_set "$3" "$4" && echo "$3=$4" ;;
+            *) echo "用法: luciferveil config get|set <KEY> [VALUE]"; exit 1 ;;
+        esac ;;
+    clean)   clean_residue "${2:-}" ;;
+    keypatch) keypatch "${2:-1}" ;;
+    log)     cat "$VEIL_LOG" 2>/dev/null ;;
+    *)       usage ;;
+esac

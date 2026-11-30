@@ -1,0 +1,6 @@
+id=LuciferVeil
+name=LuciferVeil
+version=v1.1.0
+versionCode=110
+author=Lucifer
+description=环境隐藏（属性层+残留层）：修正解锁/验证启动属性、补齐 ro.boot.vbmeta.digest、清理 logd/vold/PIF 残留、修复 /data/local/tmp 元数据。最小干预，只改确实坏的。配套 WebUI 与 doctor。仅供 Android 技术学习与环境自查。
