@@ -190,7 +190,7 @@ footer a{color:var(--blue);text-decoration:none}
 <main class="wrap">
   <div class="head">
     <div class="large">LuciferVeil</div>
-    <div class="sub">环境隐藏套件 · <b id="ver">v2.0.0</b></div>
+    <div class="sub">环境隐藏套件 · <b id="ver">v2.0.1</b></div>
   </div>
 
   <!-- Hero -->
@@ -302,14 +302,14 @@ footer a{color:var(--blue);text-decoration:none}
         · 管理器：KernelSU 开「隐藏 SELinux 修改」+「默认卸载模块」<br>
         · Zygisk-Next：开「连接器」+「匿名内存」，排除策略「仅还原挂载」<br>
         · HMA-OSS：生效列表里<b>不要</b>放 Maple / Duck 或两个检测器<br>
-        · 密钥模块：<code>target.txt</code> 含 <code>com.maple.detect!</code> 与 <code>com.eltavine.duckdetector!</code><br>
+        · 密钥模块：TrickyStore 写 <code>target.txt</code>，OhMyKeymint 写 <code>injector.toml</code> 的 <code>scoop</code>，两者都要含 <code>com.maple.detect</code> 与 <code>com.eltavine.duckdetector</code><br>
         · SELinux 侧信道 / 挂载命名空间 / 系统库脏页属内核层，脚本层无解
       </div>
     </section>
   </div>
 
   <footer>
-    LuciferVeil v2.0.0 · 仅供 Android 技术学习与环境自查<br>
+    LuciferVeil v2.0.1 · 仅供 Android 技术学习与环境自查<br>
     请勿用于绕过应用反作弊、风控或游戏作弊
   </footer>
 </main>
@@ -402,7 +402,8 @@ function renderOverview(){
   R.push(`<div class="row ic">${rowIcon('teal','<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>')}<span class="lbl">/data/local/tmp</span>${val(S.tmp.owner+' '+S.tmp.perm,tmpOK?'ok':'bad')}</div>`);
 
   const keyOK=S.keymod!=='none'&&S.targets_ok==='yes';
-  const keyTxt=S.keymod==='none'?'未安装':(S.targets_ok==='yes'?'target ✓':'target 缺');
+  const keyName=S.keymod==='omk'?'OhMyKeymint':(S.keymod==='tricky_store'?'TrickyStore':(S.keymod!=='none'?'双后端':''));
+  const keyTxt=S.keymod==='none'?'未安装':(S.targets_ok==='yes'?keyName:keyName+' · 名单缺');
   R.push(`<div class="row ic">${rowIcon('orange','<circle cx="8" cy="8" r="4"/><path d="M11 11l9 9"/><path d="M17 17l2-2"/><path d="M14 14l2-2"/>')}<span class="lbl">密钥模块</span>${val(keyTxt,keyOK?'ok':'bad')}</div>`);
 
   const resOK=S.residue.length===0;

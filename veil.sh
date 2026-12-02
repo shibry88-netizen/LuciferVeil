@@ -7,7 +7,7 @@
 #  已经正确的属性一律不碰（aggressive 模式除外）。
 # =====================================================================
 
-VEIL_VERSION="2.0.0"
+VEIL_VERSION="2.0.1"
 VEIL_ID="LuciferVeil"
 VEIL_DATA="${VEIL_DATA:-/data/adb/veil}"
 VEIL_LOG="$VEIL_DATA/veil.log"
@@ -336,8 +336,19 @@ clean_residue() {
 # 密钥模块 security_patch.txt（春秋 Tampered Attestation Key(26) 脚本移植）
 # ------------------------------------------------------------------
 keypatch() {
-    _ts=/data/adb/tricky_store
-    [ -d "$_ts" ] || { echo "未找到 $_ts，请先安装 oh_my_keymint / TEESimulator-RS"; return 1; }
+    _ts="$KEY_DIR_TS"
+    if [ ! -d "$_ts" ]; then
+        case "$(key_backend)" in
+            *omk*)
+                echo "当前密钥后端是 OhMyKeymint，不使用 security_patch.txt。"
+                echo "请改 $KEY_DIR_OMK/config.toml 里的补丁级别字段（改完需重启 keymint）："
+                grep -nE 'patch|security' "$KEY_DIR_OMK/config.toml" 2>/dev/null | head -8
+                echo "本命令仅服务 TrickyStore / TEESimulator-RS。"
+                ;;
+            *) echo "未检测到密钥模块（OhMyKeymint / TrickyStore / TEESimulator-RS）" ;;
+        esac
+        return 1
+    fi
     _mode="${1:-1}"
     _line="$(grep '^ro.build.version.security_patch=' /system/build.prop 2>/dev/null)"
     if [ -n "$_line" ]; then
@@ -419,10 +430,55 @@ tmp_meta() {
 
 module_dir_exists() { [ -d "/data/adb/modules/$1" ]; }
 
+# ------------------------------------------------------------------
+# 密钥后端探测
+#   TrickyStore / TEESimulator-RS : /data/adb/tricky_store
+#   OhMyKeymint (OMK)             : /data/misc/keystore/omk + /data/adb/modules/oh_my_keymint
+# 两者目录结构、配置格式完全不同，不能只看一个路径。
+# ------------------------------------------------------------------
+KEY_DIR_TS="/data/adb/tricky_store"
+KEY_DIR_OMK="/data/misc/keystore/omk"
+OMK_MODDIR="/data/adb/modules/oh_my_keymint"
+
+omk_installed() {
+    [ -d "$KEY_DIR_OMK" ] || [ -f "$KEY_DIR_OMK/config.toml" ] || [ -d "$OMK_MODDIR" ]
+}
+
+key_backend() {
+    _b=""
+    [ -d "$KEY_DIR_TS" ] && _b="tricky_store"
+    if omk_installed; then _b="${_b:+$_b+}omk"; fi
+    echo "${_b:-none}"
+}
+
+key_backend_name() {
+    case "$(key_backend)" in
+        omk)          echo "OhMyKeymint" ;;
+        tricky_store) echo "TrickyStore" ;;
+        *+*)          echo "OhMyKeymint + TrickyStore" ;;
+        *)            echo "未安装" ;;
+    esac
+}
+
+keybox_any() {
+    [ -f "$KEY_DIR_TS/keybox.xml" ] \
+        || [ -f "$KEY_DIR_OMK/keybox.xml" ] \
+        || [ -f "$KEY_DIR_OMK/keybox_strongbox.xml" ]
+}
+
+# 列出各后端已覆盖的包名（TS: target.txt 每行；OMK: injector.toml 的 scoop 数组）
 key_targets() {
-    _f=/data/adb/tricky_store/target.txt
-    [ -f "$_f" ] || return 1
-    cat "$_f"
+    _any=1
+    if [ -f "$KEY_DIR_TS/target.txt" ]; then
+        cat "$KEY_DIR_TS/target.txt"
+        _any=0
+    fi
+    if [ -f "$KEY_DIR_OMK/injector.toml" ]; then
+        awk '/^[[:space:]]*scoop[[:space:]]*=/{f=1} f{print} f&&/\]/{f=0}' "$KEY_DIR_OMK/injector.toml" \
+            | tr ',' '\n' | sed -n 's/.*"\([^"]*\)".*/\1/p'
+        _any=0
+    fi
+    [ "$_any" = 0 ]
 }
 
 # 检测器进程里 r-xp 系统库代码段的 Private_Dirty（Maple「SMAPS 页面异常」/ Duck「Memory」同源）
@@ -486,12 +542,12 @@ json_status() {
     _ksu=no; [ -d /data/adb/ksu ] && _ksu=yes
     _mag=no; [ -d /data/adb/magisk ] && _mag=yes
     _ap=no; [ -d /data/adb/ap ] && _ap=yes
-    _keymod=none
-    [ -d /data/adb/tricky_store ] && _keymod=tricky_store
-    _keybox=no; [ -f /data/adb/tricky_store/keybox.xml ] && _keybox=yes
-    _sp=no; [ -f /data/adb/tricky_store/security_patch.txt ] && _sp=yes
+    _keymod="$(key_backend)"
+    _keyname="$(key_backend_name)"
+    _keybox=no; keybox_any && _keybox=yes
+    _sp=no; [ -f "$KEY_DIR_TS/security_patch.txt" ] && _sp=yes
     _tgt_ok=yes; _tgt_missing=""
-    if [ -d /data/adb/tricky_store ]; then
+    if [ "$_keymod" != "none" ]; then
         for _t in $VEIL_TARGETS; do
             key_targets | grep -q "^$_t" || _tgt_missing="$_tgt_missing $_t"
         done
@@ -509,7 +565,7 @@ json_status() {
     cat <<EOF
 {"version":"$VEIL_VERSION","mode":"$VEIL_MODE","resetprop":"$_rp",
 "manager":{"ksu":"$_ksu","magisk":"$_mag","apatch":"$_ap"},
-"keymod":"$_keymod","keybox":"$_keybox","security_patch":"$_sp","targets_ok":"$_tgt_ok","targets_missing":"${_tgt_missing# }",
+"keymod":"$_keymod","keymod_name":"$_keyname","keybox":"$_keybox","security_patch":"$_sp","targets_ok":"$_tgt_ok","targets_missing":"${_tgt_missing# }",
 "hma":"$_hma","zygisk":"$_zygisk","lsposed":"$_lsposed",
 "fusefixer":{"installed":"$_ff_ins","lsposed":"$_ff_lsp","pkg":"$FF_PKG"},
 "digest":{"actual":"$(echo "$_digest" | json_escape)","expected":"$(echo "$_want" | json_escape)","source":"$_src"},
@@ -553,9 +609,10 @@ human_status() {
     echo
     echo "[检测器进程脏页]"; dirty_libs | awk -F'\t' '{printf "  %s pid=%s  %s  Private_Dirty=%s kB\n",$1,$2,$3,$4}'
     echo
-    echo "[密钥模块] dir=$( [ -d /data/adb/tricky_store ] && echo yes || echo no )  keybox=$( [ -f /data/adb/tricky_store/keybox.xml ] && echo yes || echo no )  security_patch=$( [ -f /data/adb/tricky_store/security_patch.txt ] && echo yes || echo no )"
+    echo "[密钥模块] 后端=$(key_backend_name)  keybox=$(keybox_any && echo yes || echo no)  security_patch=$( [ -f "$KEY_DIR_TS/security_patch.txt" ] && echo yes || echo no )"
+    echo "           TS=$KEY_DIR_TS  OMK=$KEY_DIR_OMK"
     for _t in $VEIL_TARGETS; do
-        if key_targets 2>/dev/null | grep -q "^$_t"; then echo "  target ✓ $_t"; else echo "  target ✗ $_t 未在 target.txt"; fi
+        if key_targets 2>/dev/null | grep -q "^$_t"; then echo "  target ✓ $_t"; else echo "  target ✗ $_t 未在 target/scoop"; fi
     done
     echo
     echo "[其他模块] HMA=$(for _m in /data/adb/modules/*; do case "$(basename "$_m")" in hma*) printf '%s ' "$(basename "$_m")";; esac; done)  Zygisk=$(module_dir_exists zygisksu && echo zygisksu)  LSPosed=$(module_dir_exists zygisk_lsposed && echo zygisk_lsposed)"
@@ -571,15 +628,28 @@ doctor() {
     if find_resetprop; then echo "✓ resetprop: $VEIL_RESETPROP"
     else echo "✗ 未找到 resetprop —— ro.* 属性无法改写。安装 KernelSU-Next/Magisk 的 resetprop，或把静态 resetprop 放到 /data/adb/veil/bin/"; _issues=$((_issues+1)); fi
 
-    if [ -d /data/adb/tricky_store ]; then
-        echo "✓ 密钥模块目录存在 (/data/adb/tricky_store)"
+    _kb="$(key_backend)"
+    if [ "$_kb" != "none" ]; then
+        echo "✓ 密钥后端: $(key_backend_name)"
+        [ -d "$KEY_DIR_TS" ] && echo "  · TrickyStore 目录 $KEY_DIR_TS"
+        omk_installed && echo "  · OhMyKeymint 目录 $KEY_DIR_OMK（模块 $OMK_MODDIR）"
         _miss=""
         for _t in $VEIL_TARGETS; do key_targets | grep -q "^$_t" || _miss="$_miss $_t"; done
-        if [ -n "$_miss" ]; then echo "✗ target.txt 缺少:$_miss  →  echo 'com.eltavine.duckdetector!' >> /data/adb/tricky_store/target.txt"; _issues=$((_issues+1)); else echo "✓ target.txt 已包含全部检测器"; fi
-        [ -f /data/adb/tricky_store/keybox.xml ] && echo "✓ keybox.xml 存在" || { echo "✗ keybox.xml 缺失"; _issues=$((_issues+1)); }
-        [ -f /data/adb/tricky_store/security_patch.txt ] && echo "· security_patch.txt 存在（若报 26/31 标签可用 keypatch 重写）" || echo "· security_patch.txt 不存在（自动取值，正常）"
+        if [ -n "$_miss" ]; then
+            echo "✗ 未被密钥模块覆盖:$_miss"
+            [ -f "$KEY_DIR_TS/target.txt" ] && echo "  TS: echo 'com.eltavine.duckdetector!' >> $KEY_DIR_TS/target.txt"
+            [ -f "$KEY_DIR_OMK/injector.toml" ] && echo "  OMK: 把包名加进 $KEY_DIR_OMK/injector.toml 的 scoop 数组"
+            _issues=$((_issues+1))
+        else echo "✓ 目标应用已全部覆盖"; fi
+        keybox_any && echo "✓ keybox.xml 存在" || { echo "✗ keybox.xml 缺失"; _issues=$((_issues+1)); }
+        if [ -f "$KEY_DIR_TS/security_patch.txt" ]; then
+            echo "· security_patch.txt 存在（若报 26/31 标签可用 keypatch 重写）"
+        elif [ -d "$KEY_DIR_TS" ]; then
+            echo "· security_patch.txt 不存在（自动取值，正常）"
+        fi
+        [ -d "$KEY_DIR_TS" ] || echo "· 当前为 OMK 后端，补丁级别在 $KEY_DIR_OMK/config.toml，keypatch 不适用"
     else
-        echo "✗ 未安装密钥模块（oh_my_keymint / TEESimulator-RS）—— TEE/证书项无法收敛"; _issues=$((_issues+1))
+        echo "✗ 未检测到密钥模块（OhMyKeymint / TrickyStore / TEESimulator-RS）—— TEE/证书项无法收敛"; _issues=$((_issues+1))
     fi
 
     _cur="$(rp_get ro.boot.vbmeta.digest)"; _want="$(digest_value)"

@@ -1,5 +1,10 @@
-# LuciferVeil v2.0.0 — 环境隐藏套件（属性/残留 + 零宽防护）
+# LuciferVeil v2.0.1 — 环境隐藏套件（属性/残留 + 零宽防护）
 
+> v2.0.1 变更：
+> - **修复密钥模块误报「未安装」**：原来只检查 `/data/adb/tricky_store`，而 OhMyKeymint 的配置在 `/data/misc/keystore/omk`，现已识别三种后端（OhMyKeymint / TrickyStore / TEESimulator-RS）。
+> - `status --json` 新增 `keymod_name`；`targets_ok` 同时支持 TrickyStore 的 `target.txt` 与 OMK 的 `injector.toml` `scoop` 数组。
+> - `keypatch` 检测到 OMK 时不再写 `security_patch.txt`，改为指出 `config.toml` 里的补丁级别字段。
+>
 > v2.0.0 变更：
 > - **合并 FuseFixer（零宽防护）**：WebUI 内一键检测 / 下载安装 FuseFixer，统一管理两套功能。
 > - **全新 iOS 风格 WebUI**：大标题、inset grouped 列表、活动圆环健康度、iOS 开关与分段控件，浅色/深色自适应。
@@ -107,7 +112,7 @@ luciferveil log
 | Zygisk 痕迹 | Zygisk-Next 开「使用 Zygisk 连接器」+「使用匿名内存」 | Maple 序章 |
 | 零宽隐藏应用列表 | **Maple / Duck 不要加进 HMA 生效列表**；HMA 黑名单只勾 Root 管理器/模块类 | Maple「模块正确配置」 |
 | 系统库脏页 | `libc/libandroid_runtime/libselinux` 被改写 = 有 Zygisk 模块 inline hook；停用 `hma_oss_zygisk` / `zygisk_lsposed` 逐个验证 | Duck Memory / Maple SMAPS |
-| 密钥模块 | target.txt 含 `com.maple.detect!`、`com.eltavine.duckdetector!`；security_patch.txt 要么正确要么删掉 | 两份文档 |
+| 密钥模块 | TrickyStore 写 `target.txt`（`com.maple.detect!`、`com.eltavine.duckdetector!`）；OhMyKeymint 写 `/data/misc/keystore/omk/injector.toml` 的 `scoop` 数组；security_patch.txt 要么正确要么删掉 | 两份文档 + OMK 配置指南 |
 | keybox 厂商 | Duck `RKP map[3]=nubia` vs Xiaomi：keybox 来源厂商≠机型，换同厂商 keybox | Duck 报告 |
 | /data/local/tmp inode > 10000 | Inode-Hijacker 脚本或恢复出厂 | 春秋 |
 | KSU/APatch 侧信道 | 更新管理器重新修补；APatch 加 NoHello.kpm | 春秋 §九 |
