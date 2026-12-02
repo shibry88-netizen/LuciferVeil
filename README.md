@@ -127,12 +127,23 @@ LuciferVeil/
 ├── customize.sh          安装：环境探测 + 落盘配置 + 立即应用
 ├── service.sh            开机晚期：等 boot_completed 后 apply_all
 ├── uninstall.sh          清理 /data/adb/veil
-├── veil.sh               核心库（属性表 / digest / 清理 / 状态 / doctor）
+├── veil.sh               核心库（属性表 / digest / 清理 / 状态 / doctor / 密钥后端探测）
 ├── config.default.sh
 ├── bin/luciferveil       CLI
 ├── webroot/index.html    KernelSU/APatch WebUI
-└── META-INF/...          Magisk 安装器 stub
+├── META-INF/...          Magisk 安装器 stub
+├── scripts/build.sh      打包脚本（排除开发目录，直接产出可刷入 zip）
+└── tools/                独立诊断脚本，不参与安装，见 tools/README.md
 ```
+
+### 从源码构建
+
+```sh
+sh scripts/build.sh          # 产出 ../LuciferVeil-v<version>.zip 并打印路径与 SHA-256
+```
+
+不需要编译：整个模块是 POSIX sh + 单页 HTML，改完 `veil.sh` / `webroot/index.html` 直接重新打包即可。
+安装后改 `veil.sh` 无需重刷，`/data/adb/modules/LuciferVeil/veil.sh` 即运行副本，改完重启手机或 `luciferveil apply` 生效。
 
 ---
 
