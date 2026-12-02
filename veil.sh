@@ -7,7 +7,7 @@
 #  已经正确的属性一律不碰（aggressive 模式除外）。
 # =====================================================================
 
-VEIL_VERSION="1.0.0"
+VEIL_VERSION="2.0.0"
 VEIL_ID="LuciferVeil"
 VEIL_DATA="${VEIL_DATA:-/data/adb/veil}"
 VEIL_LOG="$VEIL_DATA/veil.log"
@@ -355,6 +355,61 @@ keypatch() {
 }
 
 # ------------------------------------------------------------------
+# FuseFixer 集成（零宽目录读取防护）
+#   本体是 LSPosed 模块（hook MediaProvider FuseDaemon），无法编译进 shell
+#   模块。这里提供「检测 + 一键下载安装 + 状态」，由 WebUI 统一管理。
+#   不内置 APK：FuseFixer 未声明开源许可证，仅从官方 Release 拉取安装。
+# ------------------------------------------------------------------
+FF_PKG="io.github.a13e300.fusefixer"
+FF_APK="/data/local/tmp/FuseFixer.apk"
+FF_FALLBACK_URL="https://github.com/5ec1cff/FuseFixer/releases/download/38/FuseFixer-38-3574975-1776151966656-release.apk"
+
+ff_installed() {
+    pm list packages 2>/dev/null | grep -q "^package:$FF_PKG$"
+}
+
+ff_lsposed() {
+    [ -d /data/adb/modules/zygisk_lsposed ] && return 0
+    [ -d /data/adb/lspd ] && return 0
+    [ -d /data/adb/modules/lsposed ] && return 0
+    return 1
+}
+
+ff_url() {
+    _u="$(curl -sL --max-time 15 https://api.github.com/repos/5ec1cff/FuseFixer/releases/latest 2>/dev/null \
+        | grep -o 'https://github.com/[^"]*\.apk' | head -1)"
+    [ -n "$_u" ] && { echo "$_u"; return; }
+    echo "$FF_FALLBACK_URL"
+}
+
+ff_install() {
+    if ff_installed; then echo "FuseFixer 已安装 ($FF_PKG)，无需重复安装。"; return 0; fi
+    _u="$(ff_url)"
+    echo "下载: $_u"
+    if command -v curl >/dev/null 2>&1; then
+        curl -L --max-time 180 -o "$FF_APK" "$_u" || { echo "下载失败（网络？）"; return 1; }
+    elif command -v wget >/dev/null 2>&1; then
+        wget -O "$FF_APK" "$_u" || { echo "下载失败（网络？）"; return 1; }
+    else
+        echo "无 curl/wget。请手动下载后执行: pm install -r <apk路径>"; return 1
+    fi
+    [ -s "$FF_APK" ] || { echo "下载的 APK 为空"; return 1; }
+    echo "安装: $FF_APK"
+    pm install -r "$FF_APK" 2>&1
+    if ff_installed; then
+        echo "✓ 已安装。请到 LSPosed 管理器：启用 FuseFixer，作用域勾选 com.android.providers.media，然后重启。"
+        return 0
+    fi
+    echo "安装未成功。可手动执行: pm install -r $FF_APK"
+    return 1
+}
+
+ff_uninstall() {
+    ff_installed || { echo "FuseFixer 未安装。"; return 0; }
+    pm uninstall "$FF_PKG" 2>&1
+}
+
+# ------------------------------------------------------------------
 # 状态 / 诊断
 # ------------------------------------------------------------------
 tmp_meta() {
@@ -448,11 +503,15 @@ json_status() {
     _zygisk=no; module_dir_exists zygisksu && _zygisk=yes
     _lsposed=no; module_dir_exists zygisk_lsposed && _lsposed=yes
 
+    _ff_ins=no; ff_installed && _ff_ins=yes
+    _ff_lsp=no; ff_lsposed && _ff_lsp=yes
+
     cat <<EOF
 {"version":"$VEIL_VERSION","mode":"$VEIL_MODE","resetprop":"$_rp",
 "manager":{"ksu":"$_ksu","magisk":"$_mag","apatch":"$_ap"},
 "keymod":"$_keymod","keybox":"$_keybox","security_patch":"$_sp","targets_ok":"$_tgt_ok","targets_missing":"${_tgt_missing# }",
 "hma":"$_hma","zygisk":"$_zygisk","lsposed":"$_lsposed",
+"fusefixer":{"installed":"$_ff_ins","lsposed":"$_ff_lsp","pkg":"$FF_PKG"},
 "digest":{"actual":"$(echo "$_digest" | json_escape)","expected":"$(echo "$_want" | json_escape)","source":"$_src"},
 "tmp":{"owner":"$_owner","perm":"$_perm","inode":"$_inode"},
 "props":[$(cat "$VEIL_DATA/.props.json")],
@@ -566,6 +625,7 @@ LuciferVeil — 环境隐藏（属性层 + 残留层）  用法:
   luciferveil config get|set <KEY> [VALUE]
   luciferveil clean [--yes]      预览/删除两份文档列出的高危残留路径
   luciferveil keypatch [1|2]     写入密钥模块 security_patch.txt
+  luciferveil fusefixer status|install|uninstall   零宽防护（FuseFixer 检测/安装）
   luciferveil log                查看日志
 EOF
 }

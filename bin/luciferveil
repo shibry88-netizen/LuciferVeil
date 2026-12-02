@@ -31,6 +31,22 @@ case "$_cmd" in
         esac ;;
     clean)   clean_residue "${2:-}" ;;
     keypatch) keypatch "${2:-1}" ;;
+    fusefixer)
+        case "${2:-status}" in
+            status)
+                if ff_installed; then
+                    echo "FuseFixer: 已安装 ($FF_PKG)"
+                    ff_lsposed && echo "LSPosed : 已检测到" || echo "LSPosed : 未检测到（FuseFixer 需要 LSPosed 才能工作）"
+                else
+                    echo "FuseFixer: 未安装"
+                    ff_lsposed && echo "LSPosed : 已检测到" || echo "LSPosed : 未检测到"
+                    echo "安装: luciferveil fusefixer install"
+                fi ;;
+            install) ff_install ;;
+            uninstall) ff_uninstall ;;
+            url) ff_url ;;
+            *) echo "用法: luciferveil fusefixer status|install|uninstall|url"; exit 1 ;;
+        esac ;;
     log)     cat "$VEIL_LOG" 2>/dev/null ;;
     *)       usage ;;
 esac

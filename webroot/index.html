@@ -2,111 +2,318 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme:dark)">
 <title>LuciferVeil</title>
 <style>
-:root{--bg:#0b0a10;--glass:rgba(255,255,255,.06);--glass2:rgba(255,255,255,.1);--bd:rgba(255,255,255,.12);
---txt:#e9e6f2;--dim:#9a94ad;--acc:#a78bfa;--acc2:#7c3aed;--ok:#34d399;--bad:#f87171;--warn:#fbbf24;--font:ui-sans-serif,system-ui,-apple-system,"PingFang SC","Noto Sans SC",sans-serif}
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:radial-gradient(1200px 600px at 10% -10%,rgba(124,58,237,.25),transparent 60%),radial-gradient(900px 500px at 110% 10%,rgba(167,139,250,.18),transparent 55%),var(--bg);color:var(--txt);font-family:var(--font);min-height:100vh;padding:18px 16px 40px;-webkit-font-smoothing:antialiased}
-.wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
-header{display:flex;align-items:center;justify-content:space-between;padding:6px 4px}
-h1{font-size:22px;font-weight:700;letter-spacing:.5px;background:linear-gradient(90deg,#fff,#c4b5fd);-webkit-background-clip:text;background-clip:text;color:transparent}
-.ver{font-size:12px;color:var(--dim)}
-.card{background:var(--glass);border:1px solid var(--bd);border-radius:18px;padding:16px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 10px 30px rgba(0,0,0,.35)}
-.card h2{font-size:13px;font-weight:600;color:var(--dim);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.stat{background:var(--glass2);border-radius:14px;padding:12px}
-.stat .k{font-size:11px;color:var(--dim);margin-bottom:4px}
-.stat .v{font-size:15px;font-weight:600;word-break:break-all}
-.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:600;border:1px solid var(--bd)}
-.pill.ok{color:var(--ok);border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.08)}
-.pill.bad{color:var(--bad);border-color:rgba(248,113,113,.4);background:rgba(248,113,113,.08)}
-.pill.warn{color:var(--warn);border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.08)}
-.pill.dim{color:var(--dim)}
-table{width:100%;border-collapse:collapse;font-size:12px}
-th{text-align:left;color:var(--dim);font-weight:500;padding:6px 4px;border-bottom:1px solid var(--bd);font-size:11px}
-td{padding:7px 4px;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:top;word-break:break-all}
-td.n{font-family:ui-monospace,Menlo,monospace;color:#c4b5fd;font-size:11px}
-td.v{font-family:ui-monospace,Menlo,monospace;color:var(--dim);font-size:11px}
-input[type=text]{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--bd);background:rgba(0,0,0,.25);color:var(--txt);font-family:ui-monospace,monospace;font-size:12px;outline:none}
-input[type=text]:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(167,139,250,.15)}
-.row{display:flex;gap:8px;margin-top:10px}
-button{flex:1;padding:11px 12px;border-radius:12px;border:1px solid var(--bd);background:var(--glass2);color:var(--txt);font-weight:600;font-size:13px;cursor:pointer;transition:.15s}
-button:active{transform:scale(.97)}
-button.pri{background:linear-gradient(135deg,var(--acc2),#9333ea);border-color:transparent;box-shadow:0 6px 18px rgba(124,58,237,.35)}
-button.danger{color:var(--bad);border-color:rgba(248,113,113,.35)}
-.toggles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.tg{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:12px;background:var(--glass2);border:1px solid var(--bd);font-size:12px}
-.sw{width:38px;height:22px;border-radius:999px;background:rgba(255,255,255,.15);position:relative;transition:.2s;flex:none}
-.sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}
-.sw.on{background:var(--acc2)}.sw.on::after{left:19px}
-pre{background:rgba(0,0,0,.35);border:1px solid var(--bd);border-radius:12px;padding:12px;font-size:11px;line-height:1.6;white-space:pre-wrap;word-break:break-all;max-height:360px;overflow:auto;color:#d6d0e6;font-family:ui-monospace,Menlo,monospace}
-.hint{font-size:11px;color:var(--dim);line-height:1.6;margin-top:8px}
-.mono{font-family:ui-monospace,Menlo,monospace}
-#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:rgba(20,16,32,.92);border:1px solid var(--bd);padding:10px 16px;border-radius:999px;font-size:12px;opacity:0;transition:.25s;pointer-events:none;backdrop-filter:blur(10px);max-width:90vw}
-#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-.spin{display:inline-block;width:12px;height:12px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:r .8s linear infinite;vertical-align:-2px;margin-right:6px}
-@keyframes r{to{transform:rotate(360deg)}}
+:root{
+  --bg:#F2F2F7; --card:#FFFFFF; --label:#000000; --label2:rgba(60,60,67,.6);
+  --label3:rgba(60,60,67,.3); --sep:rgba(60,60,67,.18); --fill:rgba(120,120,128,.12);
+  --blue:#007AFF; --green:#34C759; --red:#FF3B30; --orange:#FF9500;
+  --gray:#8E8E93; --purple:#AF52DE; --teal:#30B0C7; --indigo:#5856D6;
+  --shadow:0 0 0 .5px rgba(0,0,0,.04);
+  --navbg:rgba(242,242,247,.74);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","PingFang SC","Helvetica Neue",sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#000000; --card:#1C1C1E; --label:#FFFFFF; --label2:rgba(235,235,245,.6);
+    --label3:rgba(235,235,245,.3); --sep:rgba(84,84,88,.65); --fill:rgba(120,120,128,.24);
+    --blue:#0A84FF; --green:#30D158; --red:#FF453A; --orange:#FF9F0A;
+    --gray:#8E8E93; --purple:#BF5AF2; --teal:#40C8E0; --indigo:#5E5CE6;
+    --shadow:none;
+    --navbg:rgba(0,0,0,.74);
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);overflow-x:hidden}
+body{
+  font-family:var(--font); color:var(--label);
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  padding:0 0 calc(48px + env(safe-area-inset-bottom));
+  min-height:100vh;
+}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+
+/* ---------- 导航栏（毛玻璃） ---------- */
+nav{
+  position:sticky;top:0;z-index:50;height:calc(48px + env(safe-area-inset-top));
+  padding-top:env(safe-area-inset-top);
+  display:flex;align-items:center;justify-content:center;
+  background:var(--navbg);
+  -webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
+  border-bottom:.5px solid transparent;transition:border-color .25s;
+}
+nav.scrolled{border-bottom-color:var(--sep)}
+nav .title{font-size:17px;font-weight:600;opacity:0;transform:translateY(6px);transition:.25s}
+nav.scrolled .title{opacity:1;transform:none}
+nav .dot{position:absolute;right:20px;top:calc(50% + env(safe-area-inset-top)/2);transform:translateY(-50%);
+  width:9px;height:9px;border-radius:50%;background:var(--gray);opacity:0;transition:background .3s,opacity .25s}
+nav.scrolled .dot{opacity:1}
+
+/* ---------- 大标题 ---------- */
+.head{padding:8px 4px 20px}
+.large{font-size:34px;font-weight:700;letter-spacing:-.4px;line-height:1.15}
+.sub{font-size:15px;color:var(--label2);margin-top:6px}
+.sub b{color:var(--label);font-weight:500}
+
+/* ---------- 卡片 / 分组 ---------- */
+.section-title{font-size:13px;color:var(--label2);padding:0 4px 7px;font-weight:400}
+.card{
+  background:var(--card);border-radius:12px;overflow:hidden;
+  box-shadow:var(--shadow);
+}
+.group{margin-bottom:24px}
+
+/* ---------- 行 ---------- */
+.row{
+  display:flex;align-items:center;gap:11px;padding:11px 16px;min-height:44px;
+  position:relative;
+}
+.row.ic::after,.row::after{
+  content:"";position:absolute;left:16px;right:0;bottom:0;height:.5px;background:var(--sep);
+}
+.row.ic::after{left:56px}
+.row:last-child::after{display:none}
+.row:first-child{border-top-left-radius:12px;border-top-right-radius:12px}
+.row:last-child{border-bottom-left-radius:12px;border-bottom-right-radius:12px}
+.ico{
+  width:29px;height:29px;border-radius:7.5px;flex:none;
+  display:flex;align-items:center;justify-content:center;
+}
+.ico svg{width:17px;height:17px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ico.blue{background:var(--blue)} .ico.green{background:var(--green)}
+.ico.red{background:var(--red)} .ico.orange{background:var(--orange)}
+.ico.purple{background:var(--purple)} .ico.teal{background:var(--teal)}
+.ico.indigo{background:var(--indigo)} .ico.gray{background:var(--gray)}
+.ico.ffolder{background:linear-gradient(180deg,#4AA3FF,#007AFF)}
+.lbl{font-size:17px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.val{font-size:17px;color:var(--label2);text-align:right;flex:none;max-width:52%;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.val.ok{color:var(--green)} .val.bad{color:var(--red)} .val.warn{color:var(--orange)}
+.chev{width:8px;height:13px;flex:none;stroke:var(--label3);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;margin-left:2px}
+.sub-note{font-size:13px;color:var(--label2);padding:8px 16px 12px;line-height:1.45}
+.sub-note code{font-family:var(--mono);font-size:12px;background:var(--fill);padding:1px 5px;border-radius:5px}
+
+/* ---------- 动作行（蓝色文字） ---------- */
+.row.action{color:var(--blue);font-size:17px;justify-content:center;font-weight:400}
+.row.action:active{background:var(--fill)}
+.row.action.danger{color:var(--red)}
+.row.action .spin{width:14px;height:14px;border:2px solid var(--label3);border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite;margin-right:8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- Hero 圆环 ---------- */
+.hero{display:flex;align-items:center;gap:20px;padding:22px 20px;margin-bottom:24px}
+.ring{position:relative;width:96px;height:96px;flex:none}
+.ring svg{transform:rotate(-90deg);width:96px;height:96px}
+.ring .track{stroke:var(--fill);stroke-width:9;fill:none}
+.ring .bar{stroke:var(--green);stroke-width:9;fill:none;stroke-linecap:round;
+  transition:stroke-dashoffset 1s cubic-bezier(.22,1,.36,1),stroke .4s}
+.ring .pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:24px;font-weight:700;letter-spacing:-.5px}
+.ring .pct span{font-size:12px;font-weight:600;color:var(--label2);margin-left:1px}
+.hero-txt{flex:1;min-width:0}
+.hero-txt .h{font-size:20px;font-weight:600;letter-spacing:-.2px}
+.hero-txt .d{font-size:14px;color:var(--label2);margin-top:4px;line-height:1.4}
+
+/* ---------- iOS 输入框 ---------- */
+.field-wrap{padding:12px 16px}
+.field{width:100%;font-size:15px;font-family:var(--mono);color:var(--label);
+  background:var(--fill);border:none;border-radius:10px;padding:12px 14px;outline:none;
+  -webkit-appearance:none}
+.field::placeholder{color:var(--label3);font-family:var(--font)}
+.field:focus{box-shadow:0 0 0 3px rgba(10,132,255,.28)}
+
+/* ---------- iOS 开关 ---------- */
+.sw{position:relative;width:51px;height:31px;border-radius:16px;background:var(--fill);
+  flex:none;transition:background .3s cubic-bezier(.25,.1,.25,1);cursor:pointer}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;
+  background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.18),0 0 0 .5px rgba(0,0,0,.04);
+  transition:transform .3s cubic-bezier(.25,.1,.25,1)}
+.sw.on{background:var(--green)}
+.sw.on::after{transform:translateX(20px)}
+
+/* ---------- 分段控件 ---------- */
+.seg{display:flex;background:var(--fill);border-radius:9px;padding:2px;gap:2px;flex:none}
+.seg button{border:0;background:transparent;font-family:var(--font);font-size:13px;font-weight:500;
+  color:var(--label);padding:6px 14px;border-radius:7px;cursor:pointer;transition:.2s}
+.seg button.on{background:var(--card);box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04)}
+@media (prefers-color-scheme:dark){.seg button.on{background:#636366}}
+
+/* ---------- 属性列表折叠 ---------- */
+.prop-list{max-height:0;overflow:hidden;transition:max-height .4s cubic-bezier(.22,1,.36,1)}
+.prop-list.open{max-height:1400px}
+.prow{display:flex;align-items:center;gap:10px;padding:9px 16px;position:relative;font-size:14px}
+.prow::after{content:"";position:absolute;left:16px;right:0;bottom:0;height:.5px;background:var(--sep)}
+.prow:last-child::after{display:none}
+.prow .pn{font-family:var(--mono);font-size:12px;color:var(--label);flex:1;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prow .pv{font-family:var(--mono);font-size:11.5px;color:var(--label2);max-width:42%;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+.pdot{width:7px;height:7px;border-radius:50%;flex:none}
+.pdot.ok{background:var(--green)} .pdot.bad{background:var(--red)}
+.pdot.empty{background:var(--label3)} .pdot.other{background:var(--orange)}
+
+/* ---------- 控制台 ---------- */
+.console-card{margin-bottom:24px}
+.console{font-family:var(--mono);font-size:12px;line-height:1.55;white-space:pre-wrap;
+  word-break:break-all;background:var(--fill);border-radius:12px;padding:13px 15px;
+  max-height:300px;overflow:auto;color:var(--label);margin:0 12px 12px}
+.console:empty{display:none}
+
+/* ---------- Toast ---------- */
+#toast{position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));
+  transform:translateX(-50%) translateY(16px) scale(.96);opacity:0;pointer-events:none;
+  background:var(--label);color:var(--bg);
+  font-size:14px;font-weight:500;padding:10px 18px;border-radius:100px;
+  -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+  transition:.28s cubic-bezier(.22,1,.36,1);max-width:86vw;text-align:center;z-index:99}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}
+
+/* ---------- 页脚 ---------- */
+footer{font-size:12px;color:var(--label3);line-height:1.6;padding:4px 6px 8px;text-align:center}
+footer a{color:var(--blue);text-decoration:none}
+
+/* ---------- 加载骨架 ---------- */
+.skeleton{height:14px;border-radius:7px;background:var(--fill);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
+.hidden{display:none!important}
 </style>
 </head>
 <body>
-<div class="wrap">
-<header><div><h1>LuciferVeil</h1><div class="ver" id="ver">环境隐藏 · 属性层 + 残留层</div></div><div class="pill dim" id="modePill">—</div></header>
 
-<div class="card">
-  <h2>概览 <span id="refreshBtn" class="pill dim" style="cursor:pointer">刷新</span></h2>
-  <div class="grid">
-    <div class="stat"><div class="k">resetprop</div><div class="v" id="sRp">—</div></div>
-    <div class="stat"><div class="k">vbmeta.digest</div><div class="v" id="sDig">—</div></div>
-    <div class="stat"><div class="k">/data/local/tmp</div><div class="v" id="sTmp">—</div></div>
-    <div class="stat"><div class="k">密钥模块</div><div class="v" id="sKey">—</div></div>
-    <div class="stat"><div class="k">高危残留</div><div class="v" id="sRes">—</div></div>
-    <div class="stat"><div class="k">检测器脏页</div><div class="v" id="sDirty">—</div></div>
+<nav id="nav"><span class="title">LuciferVeil</span><span class="dot" id="navDot"></span></nav>
+
+<main class="wrap">
+  <div class="head">
+    <div class="large">LuciferVeil</div>
+    <div class="sub">环境隐藏套件 · <b id="ver">v2.0.0</b></div>
   </div>
-</div>
 
-<div class="card">
-  <h2>vbmeta.digest <span class="pill dim">Duck: Attested verifiedBootHash</span></h2>
-  <input type="text" id="digInput" placeholder="粘贴 Duck 报告里的 Attested verifiedBootHash（64 位 hex）">
-  <div class="hint">Duck 的 Bootloader / TEE 两张卡同时 Mismatch，根因就是 <span class="mono">ro.boot.vbmeta.digest</span> 为空。写入后立即生效。</div>
-  <div class="row"><button class="pri" id="digBtn">写入并应用</button><button id="digAutoBtn">改为 auto（bootconfig）</button></div>
-</div>
+  <!-- Hero -->
+  <section class="card hero">
+    <div class="ring">
+      <svg viewBox="0 0 96 96"><circle class="track" cx="48" cy="48" r="42"/><circle class="bar" id="ringBar" cx="48" cy="48" r="42" stroke-dasharray="263.9" stroke-dashoffset="263.9"/></svg>
+      <div class="pct"><span id="scoreNum">—</span><span>%</span></div>
+    </div>
+    <div class="hero-txt">
+      <div class="h" id="heroH">正在读取…</div>
+      <div class="d" id="heroD">检查模块运行状态</div>
+    </div>
+  </section>
 
-<div class="card">
-  <h2>属性状态 <span class="pill dim" id="propCount"></span></h2>
-  <table><thead><tr><th>属性</th><th>当前值</th><th>状态</th></tr></thead><tbody id="propBody"></tbody></table>
-</div>
-
-<div class="card">
-  <h2>配置</h2>
-  <div class="toggles" id="toggles"></div>
-  <div class="hint">minimal：只修正「空值 / 明确不安全值」；aggressive：强制对齐（含 OEM 专属属性）。改完点「立即应用」。</div>
-</div>
-
-<div class="card">
-  <h2>操作</h2>
-  <div class="row" style="margin-top:0">
-    <button class="pri" id="applyBtn">立即应用</button>
-    <button id="doctorBtn">doctor 体检</button>
-    <button id="cleanBtn">残留预览</button>
+  <!-- 状态概览 -->
+  <div class="group">
+    <div class="section-title">状态概览</div>
+    <section class="card" id="overview"></section>
   </div>
-  <pre id="out" style="margin-top:10px;display:none"></pre>
-</div>
 
-<div class="card">
-  <h2>本模块不处理（需要你手动）</h2>
-  <div class="hint">
-    · 管理器：KernelSU 开「隐藏 SELinux 修改」+「默认卸载模块」<br>
-    · Zygisk-Next：开「使用 Zygisk 连接器」+「使用匿名内存」，排除策略「仅还原挂载」<br>
-    · HMA-OSS：黑名单只勾 Root 管理器/模块类应用，<b>不要</b>把 Maple / Duck 加进生效列表<br>
-    · 密钥模块：target.txt 含 <span class="mono">com.maple.detect!</span> 与 <span class="mono">com.eltavine.duckdetector!</span><br>
-    · 脏页（libc/libandroid_runtime/libselinux 被改写）：停用 <span class="mono">hma_oss_zygisk</span> / <span class="mono">zygisk_lsposed</span> 逐个验证<br>
-    · 内核侧信道 / 挂载命名空间：依赖管理器与内核，脚本层无解<br>
-    · 仅供 Android 技术学习与环境自查，勿用于绕过反作弊或风控。
+  <!-- 零宽防护 -->
+  <div class="group">
+    <div class="section-title">零宽防护 · FuseFixer</div>
+    <section class="card">
+      <div class="row ic" id="ffRow">
+        <span class="ico indigo"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span>
+        <span class="lbl">FuseFixer</span>
+        <span class="val" id="ffVal">检查中…</span>
+      </div>
+      <div class="row ic">
+        <span class="ico blue"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg></span>
+        <span class="lbl">LSPosed</span>
+        <span class="val" id="lsVal">—</span>
+      </div>
+      <div class="row action" id="ffInstall"><span>安装 / 更新 FuseFixer</span></div>
+    </section>
+    <div class="sub-note">FuseFixer 以 LSPosed 模块形式 hook MediaProvider，堵住用零宽字符读取 <code>Android/data</code> 目录名的通道。安装后需在 LSPosed 中启用并勾选作用域 <code>com.android.providers.media</code>，重启生效。</div>
   </div>
-</div>
-</div>
+
+  <!-- vbmeta.digest -->
+  <div class="group">
+    <div class="section-title">Boot Hash · vbmeta.digest</div>
+    <section class="card">
+      <div class="field-wrap">
+        <input class="field" id="digInput" placeholder="粘贴 Duck 报告中的 Attested verifiedBootHash（64 位 hex）" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="row action" id="digBtn"><span>写入并应用</span></div>
+      <div class="row action" id="digAuto"><span>改为 auto（从 bootconfig 读取）</span></div>
+    </section>
+    <div class="sub-note">Duck 的 Bootloader / TEE 同时判 Mismatch，根因是 <code>ro.boot.vbmeta.digest</code> 为空。写入后立即生效，重启由 service.sh 自动补写。</div>
+  </div>
+
+  <!-- 属性模式 -->
+  <div class="group">
+    <div class="section-title">属性模式</div>
+    <section class="card">
+      <div class="row">
+        <span class="lbl">处理强度</span>
+        <div class="seg" id="segMode">
+          <button data-m="minimal">最小干预</button>
+          <button data-m="aggressive">强制对齐</button>
+        </div>
+      </div>
+    </section>
+    <div class="sub-note">最小干预只修正「空值 / 明确不安全值」；强制对齐会额外补齐 OEM 专属属性。改完点下方「立即应用」。</div>
+  </div>
+
+  <!-- 属性状态 -->
+  <div class="group">
+    <div class="section-title">启动属性</div>
+    <section class="card">
+      <div class="row ic" id="propToggle">
+        <span class="ico orange"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
+        <span class="lbl">属性检查</span>
+        <span class="val" id="propSum">—</span>
+        <svg class="chev" id="propChev" viewBox="0 0 8 13"><polyline points="1.5 1.5 6 6.5 1.5 11.5"/></svg>
+      </div>
+      <div class="prop-list" id="propList"></div>
+    </section>
+  </div>
+
+  <!-- 清理选项 -->
+  <div class="group">
+    <div class="section-title">清理与修复</div>
+    <section class="card" id="toggles"></section>
+  </div>
+
+  <!-- 操作 -->
+  <div class="group">
+    <div class="section-title">操作</div>
+    <section class="card">
+      <div class="row action" id="applyBtn"><span>立即应用</span></div>
+      <div class="row action" id="doctorBtn"><span>doctor 体检</span></div>
+      <div class="row action" id="cleanBtn"><span>高危残留预览</span></div>
+    </section>
+  </div>
+
+  <!-- 输出 -->
+  <div class="group console-card hidden" id="outGroup">
+    <div class="section-title" id="outTitle">输出</div>
+    <section class="card"><div class="console" id="out"></div></section>
+  </div>
+
+  <!-- 说明 -->
+  <div class="group">
+    <div class="section-title">需要手动处理的部分</div>
+    <section class="card">
+      <div class="sub-note" style="padding:14px 16px">
+        · 管理器：KernelSU 开「隐藏 SELinux 修改」+「默认卸载模块」<br>
+        · Zygisk-Next：开「连接器」+「匿名内存」，排除策略「仅还原挂载」<br>
+        · HMA-OSS：生效列表里<b>不要</b>放 Maple / Duck 或两个检测器<br>
+        · 密钥模块：<code>target.txt</code> 含 <code>com.maple.detect!</code> 与 <code>com.eltavine.duckdetector!</code><br>
+        · SELinux 侧信道 / 挂载命名空间 / 系统库脏页属内核层，脚本层无解
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    LuciferVeil v2.0.0 · 仅供 Android 技术学习与环境自查<br>
+    请勿用于绕过应用反作弊、风控或游戏作弊
+  </footer>
+</main>
+
 <div id="toast"></div>
 
 <script>
@@ -118,90 +325,207 @@ function runCmd(cmd,onDone,onErr){
   window[name]=(errno,stdout,stderr)=>{ delete window[name]; (errno===0?onDone:onErr||onDone)({errno,stdout:stdout||'',stderr:stderr||''}); };
   try{
     if(ksu&&typeof ksu.exec==='function'){
-      // KernelSU / APatch 底层 Java 接口要求 options 为 JSON 字符串，传对象会抛
-      // "Java exception was raised during method invocation"
+      // KernelSU/APatch 底层 Java 接口要求 options 为 JSON 字符串
       ksu.exec(cmd,'{}',name);
     } else if(typeof window.exec==='function'){
-      // Magisk WebUI: 全局 exec(cmd, optionsObject, callbackName)
       window.exec(cmd,{},name);
     } else {
-      onErr({errno:-1,stdout:'',stderr:'未检测到 WebUI shell 接口(ksu.exec / exec)'});
+      onErr({errno:-1,stdout:'',stderr:'未检测到 WebUI shell 接口（ksu.exec / exec）'});
     }
   }catch(e){ onErr({errno:-1,stdout:'',stderr:String(e)}); }
 }
 const MOD='sh /data/adb/modules/LuciferVeil/bin/luciferveil';
-function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2200); }
-function showOut(title,s){ const o=$('out'); o.style.display='block'; o.textContent='┌ '+title+'\n└─────────\n'+s; }
-function pill(state,text){ const cls={ok:'ok',bad:'bad',empty:'dim',other:'warn'}[state]||'dim'; return `<span class="pill ${cls}">${text}</span>`; }
 
+function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2400); }
+function showOut(title,s){ $('outGroup').classList.remove('hidden'); $('outTitle').textContent=title; $('out').textContent=s||'(无输出)'; $('outGroup').scrollIntoView({behavior:'smooth',block:'nearest'}); }
+
+/* 滚动导航栏 */
+const nav=$('nav');
+addEventListener('scroll',()=>{ nav.classList.toggle('scrolled', scrollY>40); },{passive:true});
+
+/* 状态渲染 */
 let S=null;
+const RING_C=2*Math.PI*42;
+
+function setRing(pct){
+  const bar=$('ringBar');
+  bar.style.strokeDashoffset=(RING_C*(1-pct/100)).toFixed(1);
+  bar.style.stroke= pct>=90?'var(--green)': pct>=60?'var(--orange)':'var(--red)';
+  $('scoreNum').textContent=pct;
+}
+
+function rowIcon(color,path){
+  return `<span class="ico ${color}"><svg viewBox="0 0 24 24">${path}</svg></span>`;
+}
+function val(text,cls){ return `<span class="val ${cls||''}">${text}</span>`; }
+
 async function load(){
+  let d;
   try{
-    S=await new Promise((res,rej)=>runCmd(MOD+' status --json',r=>{try{res(JSON.parse(r.stdout))}catch(e){rej(e)}},rej));
-  }catch(e){ showOut('status','读取失败：'+(e.stderr||e.message||e)); return; }
-  $('ver').textContent='环境隐藏 · v'+S.version;
-  $('modePill').textContent=S.mode; $('modePill').className='pill '+(S.mode==='aggressive'?'warn':'ok');
-  $('sRp').innerHTML=S.resetprop==='yes'?'<span class="pill ok">可用</span>':'<span class="pill bad">缺失</span>';
-  const d=S.digest;
-  const digOK=d.actual&&d.actual===d.expected;
-  $('sDig').innerHTML=digOK?'<span class="pill ok">一致</span>':(d.actual?'<span class="pill bad">不一致</span>':'<span class="pill bad">为空</span>');
-  $('sDig').title='actual='+d.actual+' expected='+d.expected+' src='+d.source;
-  $('digInput').value=d.actual||'';
-  const t=S.tmp;
-  const tmpOK=t.owner==='shell:shell'&&t.perm==='771';
-  $('sTmp').innerHTML=(tmpOK?'<span class="pill ok">':'<span class="pill bad">')+t.owner+' '+t.perm+'</span>';
-  $('sKey').innerHTML=S.keymod==='none'?'<span class="pill bad">未安装</span>':(S.targets_ok==='yes'?'<span class="pill ok">target ✓</span>':'<span class="pill warn">target 缺</span>');
-  if(S.targets_missing) $('sKey').title='缺少: '+S.targets_missing;
-  $('sRes').innerHTML=S.residue.length?`<span class="pill warn">${S.residue.length} 项</span>`:'<span class="pill ok">无</span>';
-  $('sDirty').innerHTML=S.dirty.length?`<span class="pill bad">${S.dirty.length} 库</span>`:'<span class="pill ok">无/未运行</span>';
-  const tb=$('propBody'); tb.innerHTML='';
+    d=await new Promise((res,rej)=>runCmd(MOD+' status --json',r=>{try{res(JSON.parse(r.stdout))}catch(e){rej(e)}},rej));
+  }catch(e){ showOut('读取失败', (e.stderr||e.message||String(e))+'\n\n可先打开一次 Maple / Duck 以便读取进程状态。'); $('heroH').textContent='读取失败'; $('heroD').textContent='请查看下方输出'; return; }
+  S=d;
+  $('ver').textContent='v'+S.version;
+  renderHero(); renderOverview(); renderFF(); renderProps(); renderToggles(); renderMode();
+}
+
+function renderHero(){
+  const checks=[
+    S.resetprop==='yes',
+    !!(S.digest.actual && S.digest.actual===S.digest.expected),
+    S.tmp.owner==='shell:shell' && S.tmp.perm==='771',
+    S.keymod!=='none' && S.targets_ok==='yes',
+    S.residue.length===0,
+    S.dirty.length===0,
+    S.fusefixer.installed==='yes'
+  ];
+  const pass=checks.filter(Boolean).length;
+  const pct=Math.round(pass/checks.length*100);
+  setRing(pct);
+  const fail=checks.length-pass;
+  $('heroH').textContent = pct===100?'环境状态良好': pct>=70?'基本就绪':'需要处理';
+  $('heroD').textContent = fail===0?'全部关键项通过':`${fail} 项待处理 · 共 ${checks.length} 项检查`;
+  const dot=$('navDot');
+  dot.style.background = pct>=90?'var(--green)': pct>=60?'var(--orange)':'var(--red)';
+}
+
+function renderOverview(){
+  const R=[];
+  const rpOK=S.resetprop==='yes';
+  R.push(`<div class="row ic">${rowIcon('blue','<path d="M4 7l4 5-4 5"/><path d="M12 17h8"/>')}<span class="lbl">resetprop</span>${val(rpOK?'可用':'缺失',rpOK?'ok':'bad')}</div>`);
+
+  const digOK=S.digest.actual && S.digest.actual===S.digest.expected;
+  const digTxt=digOK?'一致':(S.digest.actual?'不一致':'为空');
+  R.push(`<div class="row ic">${rowIcon('indigo','<rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>')}<span class="lbl">vbmeta.digest</span>${val(digTxt,digOK?'ok':'bad')}</div>`);
+
+  const tmpOK=S.tmp.owner==='shell:shell'&&S.tmp.perm==='771';
+  R.push(`<div class="row ic">${rowIcon('teal','<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>')}<span class="lbl">/data/local/tmp</span>${val(S.tmp.owner+' '+S.tmp.perm,tmpOK?'ok':'bad')}</div>`);
+
+  const keyOK=S.keymod!=='none'&&S.targets_ok==='yes';
+  const keyTxt=S.keymod==='none'?'未安装':(S.targets_ok==='yes'?'target ✓':'target 缺');
+  R.push(`<div class="row ic">${rowIcon('orange','<circle cx="8" cy="8" r="4"/><path d="M11 11l9 9"/><path d="M17 17l2-2"/><path d="M14 14l2-2"/>')}<span class="lbl">密钥模块</span>${val(keyTxt,keyOK?'ok':'bad')}</div>`);
+
+  const resOK=S.residue.length===0;
+  R.push(`<div class="row ic">${rowIcon('red','<path d="M4 7h16"/><path d="M9 7V5h6v2"/><path d="M6 7l1 13h10l1-13"/>')}<span class="lbl">高危残留</span>${val(resOK?'无':S.residue.length+' 项',resOK?'ok':'warn')}</div>`);
+
+  const dirtyOK=S.dirty.length===0;
+  R.push(`<div class="row ic">${rowIcon('purple','<polyline points="2 12 5 12 7 6 10 18 12 10 14 14 18 14 22 14"/>')}<span class="lbl">检测器脏页</span>${val(dirtyOK?'无':' '+S.dirty.length+' 库',dirtyOK?'ok':'bad')}</div>`);
+
+  $('overview').innerHTML=R.join('');
+}
+
+function renderFF(){
+  const f=S.fusefixer||{};
+  const ins=f.installed==='yes';
+  $('ffVal').textContent=ins?'已安装':'未安装';
+  $('ffVal').className='val '+(ins?'ok':'bad');
+  const lsp=f.lsposed==='yes';
+  $('lsVal').textContent=lsp?'已检测':'未检测';
+  $('lsVal').className='val '+(lsp?'ok':'warn');
+  const btn=$('ffInstall');
+  btn.querySelector('span').textContent=ins?'重新安装 / 更新 FuseFixer':'安装 FuseFixer';
+}
+
+$('ffInstall').addEventListener('click',()=>{
+  const btn=$('ffInstall');
+  btn.innerHTML='<span class="spin"></span><span>下载并安装中…</span>';
+  btn.style.pointerEvents='none';
+  runCmd(MOD+' fusefixer install',r=>{
+    showOut('FuseFixer 安装', r.stdout + (r.stderr?'\n'+r.stderr:''));
+    toast('安装流程结束，请查看输出');
+    btn.style.pointerEvents='';
+    load();
+  },e=>{
+    showOut('FuseFixer 安装', (e.stdout||'')+(e.stderr?'\n'+e.stderr:'')+'\n安装失败');
+    toast('安装失败');
+    btn.style.pointerEvents='';
+    load();
+  });
+});
+
+function renderProps(){
+  const tb=$('propList'); tb.innerHTML='';
   let bad=0;
   for(const p of S.props){
     if(p.state==='bad') bad++;
-    const tr=document.createElement('tr');
-    tr.innerHTML=`<td class="n">${p.name}</td><td class="v">${p.actual||'<empty>'}</td><td>${p.state==='ok'?pill('ok','✓'):p.state==='bad'?pill('bad','→ '+p.expect):p.state==='empty'?pill('empty','空'):pill('other','?')}</td>`;
-    tb.appendChild(tr);
+    const cls={ok:'ok',bad:'bad',empty:'empty',other:'other'}[p.state]||'empty';
+    const dv=document.createElement('div'); dv.className='prow';
+    dv.innerHTML=`<span class="pdot ${cls}"></span><span class="pn">${p.name}</span><span class="pv">${p.actual||'<空>'}</span>`;
+    tb.appendChild(dv);
   }
-  $('propCount').textContent=bad?bad+' 项待修':(S.props.filter(p=>p.state==='ok').length+' 项正常');
-  buildToggles();
+  const okCount=S.props.filter(p=>p.state==='ok').length;
+  $('propSum').textContent = bad? bad+' 项待修' : okCount+' 项正常';
+  $('propSum').className='val '+(bad?'bad':'ok');
 }
+let propOpen=false;
+$('propToggle').addEventListener('click',()=>{
+  propOpen=!propOpen;
+  $('propList').classList.toggle('open',propOpen);
+  $('propChev').style.transform=propOpen?'rotate(90deg)':'';
+});
+
 const TOGGLES=[
-  ['VEIL_CLEAN_LOGD','清理 logd 残留'],['VEIL_CLEAN_VOLD','删 vold 隔离属性'],
-  ['VEIL_FIX_TMP','修复 /data/local/tmp'],['VEIL_CLEAN_DEX2OAT','删 dex2oat-flags'],
-  ['VEIL_CLEAN_PIF','删 PIF 属性残留'],['VEIL_USB_NONE','USB config=none'],['VEIL_ADB_OFF','开机关 adb']
+  ['VEIL_CLEAN_LOGD','清理 logd 残留','orange','<path d="M4 6h16v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 6V4h8v2"/>'],
+  ['VEIL_CLEAN_VOLD','删除 vold 隔离属性','purple','<path d="M12 3v18"/><path d="M5 8h14"/><path d="M5 16h14"/>'],
+  ['VEIL_FIX_TMP','修复 /data/local/tmp','teal','<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'],
+  ['VEIL_CLEAN_DEX2OAT','删除 dex2oat-flags','blue','<path d="M9 3h6l-1 4h-4z"/><path d="M8 7h8l-1 13H9z"/>'],
+  ['VEIL_CLEAN_PIF','删除 PIF 属性残留','red','<path d="M4 4l16 16"/><circle cx="12" cy="12" r="8"/>'],
+  ['VEIL_USB_NONE','USB config = none','gray','<rect x="6" y="4" width="12" height="16" rx="2"/><path d="M12 8v8"/>'],
+  ['VEIL_ADB_OFF','开机时关闭 adb','indigo','<path d="M4 7l4 5-4 5"/><path d="M12 17h8"/>']
 ];
-async function buildToggles(){
+async function renderToggles(){
   const box=$('toggles'); box.innerHTML='';
-  for(const [k,label] of TOGGLES){
+  for(const [k,label,color,path] of TOGGLES){
     const v=await new Promise(res=>runCmd(`${MOD} config get ${k}`,r=>res((r.stdout||'').trim()),()=>res('0')));
-    const el=document.createElement('div'); el.className='tg';
-    el.innerHTML=`<span>${label}</span><div class="sw ${v==='1'?'on':''}" data-k="${k}"></div>`;
-    el.querySelector('.sw').onclick=async e=>{
-      const on=!e.target.classList.contains('on');
+    const row=document.createElement('div'); row.className='row ic';
+    row.innerHTML=`${rowIcon(color,path)}<span class="lbl">${label}</span><div class="sw ${v==='1'?'on':''}"></div>`;
+    const sw=row.querySelector('.sw');
+    sw.addEventListener('click',async e=>{
+      e.stopPropagation();
+      const on=!sw.classList.contains('on');
+      sw.classList.toggle('on',on);
       await new Promise(res=>runCmd(`${MOD} config set ${k} ${on?1:0}`,res,res));
-      e.target.classList.toggle('on',on); toast(label+(on?' 开':' 关'));
-    };
-    box.appendChild(el);
+      toast(label+(on?' 已开启':' 已关闭'));
+    });
+    box.appendChild(row);
   }
-  const mode=document.createElement('div'); mode.className='tg'; mode.style.gridColumn='1 / -1';
-  mode.innerHTML=`<span>属性模式（当前 <b class="mono">${S.mode}</b>）</span><button style="flex:none;padding:6px 12px" id="modeBtn">切换</button>`;
-  box.appendChild(mode);
-  mode.querySelector('#modeBtn').onclick=async()=>{
-    const nm=S.mode==='minimal'?'aggressive':'minimal';
-    await new Promise(res=>runCmd(`${MOD} config set VEIL_MODE ${nm}`,res,res));
-    toast('模式 → '+nm); load();
-  };
 }
-$('refreshBtn').onclick=load;
-$('applyBtn').onclick=()=>runCmd(MOD+' apply',r=>{showOut('apply',r.stdout||'(done)');toast('已应用');load();},e=>showOut('apply',e.stderr||'失败'));
-$('doctorBtn').onclick=()=>runCmd(MOD+' doctor',r=>showOut('doctor',r.stdout),e=>showOut('doctor',e.stderr||'失败'));
-$('cleanBtn').onclick=()=>runCmd(MOD+' clean',r=>showOut('clean (预览)',r.stdout),e=>showOut('clean',e.stderr||'失败'));
-$('digBtn').onclick=()=>{
+
+function renderMode(){
+  const seg=$('segMode');
+  [...seg.children].forEach(b=>b.classList.toggle('on', b.dataset.m===S.mode));
+  if(!seg._bound){
+    seg._bound=true;
+    [...seg.children].forEach(b=>b.addEventListener('click',async()=>{
+      if(b.dataset.m===S.mode) return;
+      await new Promise(res=>runCmd(`${MOD} config set VEIL_MODE ${b.dataset.m}`,res,res));
+      toast('模式 → '+(b.dataset.m==='minimal'?'最小干预':'强制对齐'));
+      load();
+    }));
+  }
+}
+
+/* 操作按钮 */
+$('applyBtn').addEventListener('click',()=>{
+  toast('正在应用…');
+  runCmd(MOD+' apply',r=>{showOut('apply',r.stdout||'(完成)');toast('已应用');load();},e=>showOut('apply',(e.stdout||'')+(e.stderr||'')+'\n失败'));
+});
+$('doctorBtn').addEventListener('click',()=>{
+  toast('体检中…');
+  runCmd(MOD+' doctor',r=>showOut('doctor',r.stdout||''),e=>showOut('doctor',(e.stdout||'')+(e.stderr||'')));
+});
+$('cleanBtn').addEventListener('click',()=>{
+  runCmd(MOD+' clean',r=>showOut('残留预览',r.stdout||'无高危残留'),e=>showOut('clean',(e.stdout||'')+(e.stderr||'')));
+});
+$('digBtn').addEventListener('click',()=>{
   const v=$('digInput').value.trim();
   if(!/^[0-9a-fA-F]{64}$/.test(v)){ toast('需要 64 位十六进制'); return; }
-  runCmd(`${MOD} set-digest ${v}`,r=>{showOut('set-digest',r.stdout);toast('digest 已写入');load();},e=>showOut('set-digest',e.stderr||'失败'));
-};
-$('digAutoBtn').onclick=()=>runCmd(MOD+' config set VEIL_VBMETA_DIGEST auto',r=>{toast('digest 来源 → auto');load();},e=>toast('失败'));
+  runCmd(`${MOD} set-digest ${v}`,r=>{showOut('set-digest',r.stdout||'');toast('digest 已写入');load();},e=>showOut('set-digest',(e.stdout||'')+(e.stderr||'')+'\n失败'));
+});
+$('digAuto').addEventListener('click',()=>{
+  runCmd(MOD+' config set VEIL_VBMETA_DIGEST auto',r=>{toast('digest 来源 → auto');load();},e=>toast('设置失败'));
+});
+
 load();
 </script>
 </body>

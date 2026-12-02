@@ -1,6 +1,10 @@
-# LuciferVeil v1.1.0 — 环境隐藏模块（属性层 + 残留层）
+# LuciferVeil v2.0.0 — 环境隐藏套件（属性/残留 + 零宽防护）
 
-> v1.1.0 变更：修复 WebUI 在 KernelSU/APatch 下调用命令接口的类型错误（status 报 `Java exception was raised during method invocation`）；兼容 Magisk WebUI 的全局 `exec`。核心功能无变化。
+> v2.0.0 变更：
+> - **合并 FuseFixer（零宽防护）**：WebUI 内一键检测 / 下载安装 FuseFixer，统一管理两套功能。
+> - **全新 iOS 风格 WebUI**：大标题、inset grouped 列表、活动圆环健康度、iOS 开关与分段控件，浅色/深色自适应。
+> - 新增 `luciferveil fusefixer status|install|uninstall` 子命令；`status --json` 增加 `fusefixer` 字段。
+> - v1.1.0：修复 WebUI 命令接口类型错误（`Java exception was raised during method invocation`）。
 
 KernelSU / Magisk / APatch 通用模块。依据三份材料收敛而成：
 
@@ -39,7 +43,7 @@ LuciferVeil 做的事（最小干预，只修确实坏的）：
 ## 2. 安装
 
 ```
-1. 管理器 → 模块 → 从本地安装 → 选择 LuciferVeil-v1.1.0.zip
+1. 管理器 → 模块 → 从本地安装 → 选择 LuciferVeil-v2.0.0.zip
 2. 安装日志会显示 resetprop 是否可用，并立即应用一次
 3. 重启（service.sh 开机自动应用）
 4. 打开 WebUI（模块卡片上的 WebUI 按钮）或终端：
@@ -60,6 +64,9 @@ luciferveil set-digest <hex>   写入 Attested verifiedBootHash 并应用
 luciferveil config get|set KEY VALUE
 luciferveil clean [--yes]      预览 / 删除高危残留路径
 luciferveil keypatch [1|2]     写 security_patch.txt（1=标准，2=vendor=prop）
+luciferveil fusefixer status   查看 FuseFixer / LSPosed 状态
+luciferveil fusefixer install  下载并安装 FuseFixer（从官方 Release）
+luciferveil fusefixer uninstall
 luciferveil log
 ```
 
